@@ -23,6 +23,7 @@ class SpecularBorderDrawable(
         strokeWidth = strokeWidthPx
     }
 
+    private var gradientColors: IntArray = GRADIENT_COLORS
     private val drawRect = RectF()
 
     fun setCornerRadius(radiusPx: Float) {
@@ -30,6 +31,15 @@ class SpecularBorderDrawable(
             cornerRadiusPx = radiusPx
             invalidateSelf()
         }
+    }
+
+    fun setStrokeStyle(strokeWidthPx: Float, colors: IntArray) {
+        strokePaint.strokeWidth = strokeWidthPx
+        gradientColors = colors
+        if (!bounds.isEmpty) {
+            onBoundsChange(bounds)
+        }
+        invalidateSelf()
     }
 
     override fun onBoundsChange(bounds: Rect) {
@@ -48,7 +58,7 @@ class SpecularBorderDrawable(
                 drawRect.top,
                 drawRect.right,
                 drawRect.bottom,
-                GRADIENT_COLORS,
+                gradientColors,
                 GRADIENT_STOPS,
                 Shader.TileMode.CLAMP
             )
@@ -75,10 +85,15 @@ class SpecularBorderDrawable(
     override fun getOpacity(): Int = PixelFormat.TRANSLUCENT
 
     companion object {
-        private val GRADIENT_COLORS = intArrayOf(
+        val GRADIENT_COLORS = intArrayOf(
             0x8CFFFFFF.toInt(),
             0x1AFFFFFF,
             0x4DFFFFFF
+        )
+        val CONTROL_CENTER_GRADIENT_COLORS = intArrayOf(
+            0x66FFFFFF,
+            0x14FFFFFF,
+            0x40FFFFFF
         )
         private val GRADIENT_STOPS = floatArrayOf(0f, 0.5f, 1f)
     }

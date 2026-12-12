@@ -58,8 +58,10 @@
             android:id="@+id/dock_glass_container"
             android:layout_width="match_parent"
             android:layout_height="78dp"
-            android:layout_marginHorizontal="16dp"
+            android:layout_marginStart="16dp"
+            android:layout_marginEnd="16dp"
             android:layout_marginBottom="12dp"
+            android:elevation="6dp"
             app:glassCornerRadius="28dp">
 
             <LinearLayout

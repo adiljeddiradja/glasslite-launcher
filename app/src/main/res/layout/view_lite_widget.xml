@@ -32,13 +32,12 @@
                     android:layout_height="wrap_content"
                     android:fontFamily="sans-serif-medium"
                     android:includeFontPadding="false"
-                    android:shadowColor="#80000000"
+                    android:shadowColor="#66000000"
                     android:shadowDx="0"
                     android:shadowDy="1"
-                    android:shadowRadius="3"
-                    android:textColor="@color/text_primary"
-                    android:textSize="36sp"
-                    android:textStyle="bold" />
+                    android:shadowRadius="2"
+                    android:textColor="#FFFFFFFF"
+                    android:textSize="36sp" />
 
                 <TextView
                     android:id="@+id/tv_widget_date"

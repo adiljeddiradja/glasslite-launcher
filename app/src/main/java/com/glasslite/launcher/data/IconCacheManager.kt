@@ -6,7 +6,10 @@ import android.content.pm.PackageManager
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.graphics.Canvas
-import android.graphics.drawable.BitmapDrawable
+import android.graphics.Color
+import android.graphics.Paint
+import android.graphics.Rect
+import android.graphics.drawable.AdaptiveIconDrawable
 import android.graphics.drawable.Drawable
 import android.util.LruCache
 import com.glasslite.launcher.data.model.AppInfo
@@ -14,11 +17,13 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.io.File
 import java.io.FileOutputStream
+import kotlin.math.roundToInt
 
 /**
  * Two-tier icon cache optimized for low-RAM devices with eMMC 5.1 storage:
  * 1) RAM LruCache capped at 10% of max VM heap (checked first to avoid disk reads).
- * 2) Compressed PNG disk cache (max 96x96px) to avoid repeated PackageManager decoding.
+ * 2) Compressed PNG disk cache (max 96x96px), normalized to full-bleed iOS squares so
+ *    IosIconView (13dp squircle clip) renders uniform iOS icons with zero circular edges.
  */
 class IconCacheManager(context: Context) {
 
@@ -44,7 +49,6 @@ class IconCacheManager(context: Context) {
         getMemoryCachedIcon(app.componentKey)?.let { return it }
 
         return withContext(Dispatchers.IO) {
-            // Re-check RAM after switching dispatcher in case another coroutine populated it.
             getMemoryCachedIcon(app.componentKey)?.let { return@withContext it }
 
             val diskFile = cacheFileFor(app.componentKey)
@@ -58,7 +62,7 @@ class IconCacheManager(context: Context) {
             }
 
             val drawable = loadDrawableFromPackageManager(app) ?: return@withContext null
-            val bitmap = drawableToBoundedBitmap(drawable, MAX_ICON_PX)
+            val bitmap = renderFullBleedSquareIcon(drawable, MAX_ICON_PX)
             memoryCache.put(app.componentKey, bitmap)
             writeDiskBitmap(diskFile, bitmap)
             bitmap
@@ -146,34 +150,75 @@ class IconCacheManager(context: Context) {
         return sb.toString()
     }
 
-    private fun drawableToBoundedBitmap(drawable: Drawable, maxPx: Int): Bitmap {
-        if (drawable is BitmapDrawable && drawable.bitmap != null) {
-            val src = drawable.bitmap
-            if (src.width <= maxPx && src.height <= maxPx) {
-                return src
+    /**
+     * Renders both AdaptiveIconDrawables and legacy round icons as full-bleed 96x96 squares
+     * so every icon clips cleanly into a uniform 13dp iOS squircle.
+     */
+    private fun renderFullBleedSquareIcon(drawable: Drawable, sizePx: Int): Bitmap {
+        if (drawable is AdaptiveIconDrawable) {
+            val bitmap = Bitmap.createBitmap(sizePx, sizePx, Bitmap.Config.ARGB_8888)
+            val canvas = Canvas(bitmap)
+            canvas.drawColor(LEGACY_ICON_BG_COLOR)
+
+            // Expand bounds by 14% to bypass the OEM circular mask while preserving the safe zone.
+            val bleed = (sizePx * 0.14f).roundToInt()
+            val left = -bleed
+            val top = -bleed
+            val right = sizePx + bleed
+            val bottom = sizePx + bleed
+
+            drawable.background?.let { bg ->
+                bg.setBounds(left, top, right, bottom)
+                bg.draw(canvas)
             }
-            val scale = minOf(maxPx.toFloat() / src.width, maxPx.toFloat() / src.height)
-            val targetW = (src.width * scale).toInt().coerceAtLeast(1)
-            val targetH = (src.height * scale).toInt().coerceAtLeast(1)
-            return Bitmap.createScaledBitmap(src, targetW, targetH, true)
+            drawable.foreground?.let { fg ->
+                fg.setBounds(left, top, right, bottom)
+                fg.draw(canvas)
+            }
+            return bitmap
         }
 
-        val intrinsicW = drawable.intrinsicWidth.takeIf { it > 0 } ?: maxPx
-        val intrinsicH = drawable.intrinsicHeight.takeIf { it > 0 } ?: maxPx
-        val scale = minOf(1f, maxPx.toFloat() / maxOf(intrinsicW, intrinsicH))
-        val width = (intrinsicW * scale).toInt().coerceAtLeast(1)
-        val height = (intrinsicH * scale).toInt().coerceAtLeast(1)
+        val raw = Bitmap.createBitmap(sizePx, sizePx, Bitmap.Config.ARGB_8888)
+        val rawCanvas = Canvas(raw)
+        drawable.setBounds(0, 0, sizePx, sizePx)
+        drawable.draw(rawCanvas)
 
-        val bitmap = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888)
-        val canvas = Canvas(bitmap)
-        drawable.setBounds(0, 0, width, height)
-        drawable.draw(canvas)
-        return bitmap
+        if (!hasTransparentCorners(raw)) {
+            return raw
+        }
+
+        // Legacy circular/shaped icon: place on a soft light tile and scale up 1.12x to fill the squircle.
+        val normalized = Bitmap.createBitmap(sizePx, sizePx, Bitmap.Config.ARGB_8888)
+        val canvas = Canvas(normalized)
+        canvas.drawColor(LEGACY_ICON_BG_COLOR)
+
+        val extra = ((sizePx * (LEGACY_SCALE_UP - 1f)) * 0.5f).roundToInt()
+        val dst = Rect(-extra, -extra, sizePx + extra, sizePx + extra)
+        val paint = Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG)
+        canvas.drawBitmap(raw, null, dst, paint)
+        raw.recycle()
+        return normalized
+    }
+
+    private fun hasTransparentCorners(bitmap: Bitmap): Boolean {
+        val w = bitmap.width
+        val h = bitmap.height
+        if (w < 10 || h < 10) return false
+        val inset = 4
+        val corners = intArrayOf(
+            bitmap.getPixel(inset, inset),
+            bitmap.getPixel(w - 1 - inset, inset),
+            bitmap.getPixel(inset, h - 1 - inset),
+            bitmap.getPixel(w - 1 - inset, h - 1 - inset)
+        )
+        return corners.any { Color.alpha(it) < 200 }
     }
 
     companion object {
-        private const val DISK_CACHE_DIR_NAME = "app_icons"
+        private const val DISK_CACHE_DIR_NAME = "app_icons_v2"
         private const val MAX_ICON_PX = 96
         private const val PNG_QUALITY = 90
+        private const val LEGACY_SCALE_UP = 1.12f
+        private const val LEGACY_ICON_BG_COLOR = 0xFFF3F5F9.toInt()
     }
 }

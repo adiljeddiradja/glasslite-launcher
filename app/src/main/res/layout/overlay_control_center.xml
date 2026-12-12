@@ -4,10 +4,23 @@
     android:id="@+id/control_center_root"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="#8C121418"
+    android:background="#D90A0D14"
     android:clickable="true"
     android:focusable="true"
     android:visibility="gone">
+
+    <ImageView
+        android:id="@+id/iv_cc_backdrop_blur"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:contentDescription="@null"
+        android:importantForAccessibility="no"
+        android:scaleType="centerCrop" />
+
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:background="#B80A0D14" />
 
     <LinearLayout
         android:id="@+id/control_center_content"

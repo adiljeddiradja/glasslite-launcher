@@ -32,6 +32,7 @@ open class LiquidGlassView @JvmOverloads constructor(
     private val density = resources.displayMetrics.density
     private var cornerRadiusPx: Float = DEFAULT_CORNER_RADIUS_DP * density
     private var themePreset: String = PrefsManager.THEME_DARK_AMBIENT
+    private var customTintColor: Int? = null
 
     private var blurEngine: WallpaperBlurEngine? = null
     private val wallpaperUpdateListener: () -> Unit = { invalidate() }
@@ -91,6 +92,18 @@ open class LiquidGlassView @JvmOverloads constructor(
             themePreset = preset
             invalidate()
         }
+    }
+
+    /**
+     * Applies high-contrast Control Center glass tint (#99181C24) and subtle 1dp specular border.
+     */
+    fun applyControlCenterStyle() {
+        customTintColor = TINT_CONTROL_CENTER_TILE
+        specularBorder.setStrokeStyle(
+            strokeWidthPx = CONTROL_CENTER_BORDER_STROKE_DP * density,
+            colors = SpecularBorderDrawable.CONTROL_CENTER_GRADIENT_COLORS
+        )
+        invalidate()
     }
 
     fun setCornerRadiusDp(radiusDp: Float) {
@@ -166,6 +179,7 @@ open class LiquidGlassView @JvmOverloads constructor(
     }
 
     private fun resolveTintColor(hasBlurBitmap: Boolean): Int {
+        customTintColor?.let { return it }
         return when (themePreset) {
             PrefsManager.THEME_LIGHT_FROST -> {
                 if (hasBlurBitmap) TINT_LIGHT_FROST else TINT_LIGHT_FROST_FALLBACK
@@ -180,11 +194,13 @@ open class LiquidGlassView @JvmOverloads constructor(
     companion object {
         private const val DEFAULT_CORNER_RADIUS_DP = 24f
         private const val BORDER_STROKE_DP = 1.2f
+        private const val CONTROL_CENTER_BORDER_STROKE_DP = 1.0f
 
-        private const val TINT_LIGHT_FROST = 0x3DFFFFFF
-        private const val TINT_LIGHT_FROST_FALLBACK = 0x59FFFFFF
-        private const val TINT_DARK_AMBIENT = 0x4D121418
-        private const val TINT_DARK_AMBIENT_FALLBACK = 0x8C121418.toInt()
+        private const val TINT_LIGHT_FROST = 0x4DFFFFFF
+        private const val TINT_LIGHT_FROST_FALLBACK = 0x66FFFFFF
+        private const val TINT_DARK_AMBIENT = 0x8012151C.toInt()
+        private const val TINT_DARK_AMBIENT_FALLBACK = 0xA612151C.toInt()
+        private const val TINT_CONTROL_CENTER_TILE = 0x99181C24.toInt()
         private const val TINT_ULTRA_LITE_SOLID = 0xCC1A1A1E.toInt()
     }
 }

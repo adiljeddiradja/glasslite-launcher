@@ -8,7 +8,7 @@ import android.view.ViewOutlineProvider
 import androidx.appcompat.widget.AppCompatImageView
 
 /**
- * Masks any app icon into an iOS squircle (14dp radius at 54dp size, ~26% proportional for smaller icons)
+ * Clips every app icon into a uniform iOS squircle (13dp radius at 54dp size)
  * with a subtle floating drop shadow.
  */
 class IosIconView @JvmOverloads constructor(
@@ -33,7 +33,7 @@ class IosIconView @JvmOverloads constructor(
     }
 
     companion object {
-        private const val TARGET_RADIUS_DP = 14f
-        private const val SQUIRCLE_RADIUS_RATIO = 0.26f
+        private const val TARGET_RADIUS_DP = 13f
+        private const val SQUIRCLE_RADIUS_RATIO = 0.24f
     }
 }

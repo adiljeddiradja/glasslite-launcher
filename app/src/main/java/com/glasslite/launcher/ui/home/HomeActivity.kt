@@ -100,6 +100,7 @@ class HomeActivity : AppCompatActivity() {
         controlCenterOverlay = ControlCenterOverlay(
             activity = this,
             rootView = controlCenterRoot,
+            homeWorkspace = homeWorkspace,
             prefsManager = prefsManager
         )
 

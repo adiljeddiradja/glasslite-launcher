@@ -42,8 +42,10 @@ import kotlin.math.roundToInt
 class ControlCenterOverlay(
     private val activity: Activity,
     private val rootView: View,
+    private val homeWorkspace: View,
     private val prefsManager: PrefsManager
 ) {
+    private val backdropBlurImage: ImageView = rootView.findViewById(R.id.iv_cc_backdrop_blur)
     private val contentContainer: View = rootView.findViewById(R.id.control_center_content)
     private val btnClose: View = rootView.findViewById(R.id.btn_cc_close)
 
@@ -86,6 +88,7 @@ class ControlCenterOverlay(
         ramBadgeGlass
     )
 
+    private var boundBlurEngine: WallpaperBlurEngine? = null
     private var isTorchOn = false
     private var promptedBrightnessPermission = false
 
@@ -93,6 +96,9 @@ class ControlCenterOverlay(
         private set
 
     init {
+        for (tile in glassTiles) {
+            tile.applyControlCenterStyle()
+        }
         btnClose.setOnClickListener { close() }
         setupConnectivityActions()
         setupSliders()
@@ -102,10 +108,18 @@ class ControlCenterOverlay(
     }
 
     fun bindVisuals(blurEngine: WallpaperBlurEngine, themePreset: String) {
+        boundBlurEngine = blurEngine
+        updateBackdropBlur()
         for (tile in glassTiles) {
             tile.setThemePreset(themePreset)
             tile.bindBlurEngine(blurEngine)
+            tile.applyControlCenterStyle()
         }
+    }
+
+    private fun updateBackdropBlur() {
+        val bmp = boundBlurEngine?.cachedBlurredWallpaper?.takeUnless { it.isRecycled }
+        backdropBlurImage.setImageBitmap(bmp)
     }
 
     fun applyInsets(top: Int, bottom: Int, left: Int, right: Int) {
@@ -120,16 +134,19 @@ class ControlCenterOverlay(
         if (isOpen) return
         isOpen = true
         promptedBrightnessPermission = false
+        updateBackdropBlur()
         syncSystemStates()
 
         rootView.animate().cancel()
         contentContainer.animate().cancel()
+        homeWorkspace.animate().cancel()
         rootView.visibility = View.VISIBLE
 
         val duration = animationDurationMs()
         if (duration == 0L) {
             rootView.alpha = 1f
             contentContainer.translationY = 0f
+            homeWorkspace.alpha = 0f
             invalidateTiles()
             return
         }
@@ -137,6 +154,11 @@ class ControlCenterOverlay(
         val startOffset = -(rootView.height.takeIf { it > 0 } ?: 800) * 0.14f
         rootView.alpha = 0f
         contentContainer.translationY = startOffset
+        homeWorkspace.animate()
+            .alpha(0f)
+            .setDuration(duration)
+            .setInterpolator(interpolator)
+            .start()
         rootView.animate()
             .alpha(1f)
             .setDuration(duration)
@@ -156,16 +178,23 @@ class ControlCenterOverlay(
 
         rootView.animate().cancel()
         contentContainer.animate().cancel()
+        homeWorkspace.animate().cancel()
 
         val duration = animationDurationMs()
         if (duration == 0L) {
             rootView.alpha = 0f
             contentContainer.translationY = 0f
+            homeWorkspace.alpha = 1f
             rootView.visibility = View.GONE
             return
         }
 
         val endOffset = -(rootView.height.takeIf { it > 0 } ?: 800) * 0.12f
+        homeWorkspace.animate()
+            .alpha(1f)
+            .setDuration(duration)
+            .setInterpolator(interpolator)
+            .start()
         rootView.animate()
             .alpha(0f)
             .setDuration(duration)
