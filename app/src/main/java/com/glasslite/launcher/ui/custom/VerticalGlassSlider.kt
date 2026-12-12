@@ -10,13 +10,17 @@ import android.view.MotionEvent
 
 /**
  * iOS-style vertical liquid glass pill slider for Brightness and Volume.
- * Draws a rising translucent white fill over LiquidGlassView with zero allocations in onDraw().
+ * Draws an inset rounded frosted-white liquid fill rising from the bottom with zero allocations in onDraw().
  */
 class VerticalGlassSlider @JvmOverloads constructor(
     context: Context,
     attrs: AttributeSet? = null,
     defStyleAttr: Int = 0
 ) : LiquidGlassView(context, attrs, defStyleAttr) {
+
+    private val density = resources.displayMetrics.density
+    private val insetPx = 4.5f * density
+    private val innerRadiusPx = 17f * density
 
     private val fillPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         style = Paint.Style.FILL
@@ -43,9 +47,11 @@ class VerticalGlassSlider @JvmOverloads constructor(
         super.onDraw(canvas)
         if (width <= 0 || height <= 0) return
 
-        val fillTop = height * (1f - progress)
-        fillRect.set(0f, fillTop, width.toFloat(), height.toFloat())
-        canvas.drawRect(fillRect, fillPaint)
+        val usableH = (height - insetPx * 2f).coerceAtLeast(1f)
+        val fillH = (usableH * progress).coerceAtLeast(innerRadiusPx * 1.2f)
+        val top = (height - insetPx - fillH).coerceAtLeast(insetPx)
+        fillRect.set(insetPx, top, width - insetPx, height - insetPx)
+        canvas.drawRoundRect(fillRect, innerRadiusPx, innerRadiusPx, fillPaint)
     }
 
     @SuppressLint("ClickableViewAccessibility")
@@ -70,6 +76,6 @@ class VerticalGlassSlider @JvmOverloads constructor(
 
     companion object {
         private const val SLIDER_CORNER_RADIUS_DP = 22f
-        private const val FILL_COLOR = 0xD9FFFFFF.toInt()
+        private const val FILL_COLOR = 0xE6EDF6FA.toInt()
     }
 }

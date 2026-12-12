@@ -2,6 +2,7 @@ package com.glasslite.launcher.ui.controlcenter
 
 import android.annotation.SuppressLint
 import android.app.Activity
+import android.app.ActivityManager
 import android.content.Context
 import android.content.Intent
 import android.graphics.Color
@@ -10,9 +11,11 @@ import android.hardware.camera2.CameraManager
 import android.media.AudioManager
 import android.net.Uri
 import android.os.Build
+import android.os.SystemClock
 import android.provider.MediaStore
 import android.provider.Settings
 import android.view.GestureDetector
+import android.view.KeyEvent
 import android.view.MotionEvent
 import android.view.View
 import android.view.animation.DecelerateInterpolator
@@ -25,13 +28,16 @@ import com.glasslite.launcher.engine.WallpaperBlurEngine
 import com.glasslite.launcher.ui.custom.LiquidGlassView
 import com.glasslite.launcher.ui.custom.VerticalGlassSlider
 import com.glasslite.launcher.ui.settings.SettingsActivity
+import java.util.Locale
 import kotlin.math.roundToInt
 
 /**
- * iOS Liquid Glass Control Center overlay:
- * - 2x2 Connectivity panel (Wi-Fi, Bluetooth, Mobile Data, Airplane Mode)
- * - Vertical glass sliders for Brightness and Media Volume
- * - Quick Toggles (Flashlight torch, Ringer mode, Camera, GlassLite Settings)
+ * iOS Liquid Glass Control Center overlay matching docs/uiux/image copy.png:
+ * - Header "Control Center" + [X] close button
+ * - 2x2 glowing Connectivity panel (Airplane, Cellular, Wi-Fi, Bluetooth)
+ * - 2 tall vertical glass sliders (Brightness & Media Volume)
+ * - Flashlight, Silent Mode, wide "GlassLite Settings" pill
+ * - Media player (Prev/Play-Pause/Next), Camera, Screen Record, and live RAM badge
  */
 class ControlCenterOverlay(
     private val activity: Activity,
@@ -39,22 +45,32 @@ class ControlCenterOverlay(
     private val prefsManager: PrefsManager
 ) {
     private val contentContainer: View = rootView.findViewById(R.id.control_center_content)
+    private val btnClose: View = rootView.findViewById(R.id.btn_cc_close)
+
     private val connectivityTile: LiquidGlassView = rootView.findViewById(R.id.cc_tile_connectivity)
     private val brightnessSlider: VerticalGlassSlider = rootView.findViewById(R.id.slider_cc_brightness)
     private val volumeSlider: VerticalGlassSlider = rootView.findViewById(R.id.slider_cc_volume)
     private val flashlightTile: LiquidGlassView = rootView.findViewById(R.id.cc_tile_flashlight)
     private val ringerTile: LiquidGlassView = rootView.findViewById(R.id.cc_tile_ringer)
-    private val cameraTile: LiquidGlassView = rootView.findViewById(R.id.cc_tile_camera)
     private val settingsTile: LiquidGlassView = rootView.findViewById(R.id.cc_tile_settings)
+    private val mediaTile: LiquidGlassView = rootView.findViewById(R.id.cc_tile_media)
+    private val cameraTile: LiquidGlassView = rootView.findViewById(R.id.cc_tile_camera)
+    private val screenRecordTile: LiquidGlassView = rootView.findViewById(R.id.cc_tile_screen_record)
+    private val ramBadgeGlass: LiquidGlassView = rootView.findViewById(R.id.cc_badge_ram)
 
     private val ivFlashlight: ImageView = rootView.findViewById(R.id.iv_cc_flashlight)
     private val tvFlashlight: TextView = rootView.findViewById(R.id.tv_cc_flashlight)
     private val ivRinger: ImageView = rootView.findViewById(R.id.iv_cc_ringer)
     private val tvRinger: TextView = rootView.findViewById(R.id.tv_cc_ringer)
+    private val btnMediaPlayPause: ImageView = rootView.findViewById(R.id.btn_cc_media_play_pause)
+    private val tvRamBadge: TextView = rootView.findViewById(R.id.tv_cc_ram_badge)
     private val dismissArea: View = rootView.findViewById(R.id.cc_dismiss_area)
 
     private val audioManager = activity.getSystemService(Context.AUDIO_SERVICE) as AudioManager
     private val cameraManager = activity.getSystemService(Context.CAMERA_SERVICE) as CameraManager
+    private val activityManager =
+        activity.applicationContext.getSystemService(Context.ACTIVITY_SERVICE) as ActivityManager
+    private val memoryInfo = ActivityManager.MemoryInfo()
     private val interpolator = DecelerateInterpolator()
 
     private val glassTiles: List<LiquidGlassView> = listOf(
@@ -63,8 +79,11 @@ class ControlCenterOverlay(
         volumeSlider,
         flashlightTile,
         ringerTile,
+        settingsTile,
+        mediaTile,
         cameraTile,
-        settingsTile
+        screenRecordTile,
+        ramBadgeGlass
     )
 
     private var isTorchOn = false
@@ -74,9 +93,11 @@ class ControlCenterOverlay(
         private set
 
     init {
+        btnClose.setOnClickListener { close() }
         setupConnectivityActions()
         setupSliders()
         setupQuickToggles()
+        setupMediaControls()
         setupDismissGestures()
     }
 
@@ -90,8 +111,8 @@ class ControlCenterOverlay(
     fun applyInsets(top: Int, bottom: Int, left: Int, right: Int) {
         val density = rootView.resources.displayMetrics.density
         val padH = (20 * density).toInt()
-        val padTop = (16 * density).toInt() + top
-        val padBottom = (20 * density).toInt() + bottom
+        val padTop = (14 * density).toInt() + top
+        val padBottom = (16 * density).toInt() + bottom
         contentContainer.setPadding(padH + left, padTop, padH + right, padBottom)
     }
 
@@ -102,6 +123,7 @@ class ControlCenterOverlay(
         syncSystemStates()
 
         rootView.animate().cancel()
+        contentContainer.animate().cancel()
         rootView.visibility = View.VISIBLE
 
         val duration = animationDurationMs()
@@ -216,6 +238,11 @@ class ControlCenterOverlay(
         flashlightTile.setOnClickListener { toggleFlashlight() }
         ringerTile.setOnClickListener { cycleRingerMode() }
 
+        settingsTile.setOnClickListener {
+            close()
+            activity.startActivity(Intent(activity, SettingsActivity::class.java))
+        }
+
         cameraTile.setOnClickListener {
             close()
             safeStartActivity(Intent(MediaStore.INTENT_ACTION_STILL_IMAGE_CAMERA)) {
@@ -223,10 +250,42 @@ class ControlCenterOverlay(
             }
         }
 
-        settingsTile.setOnClickListener {
+        screenRecordTile.setOnClickListener {
             close()
-            activity.startActivity(Intent(activity, SettingsActivity::class.java))
+            // Open system screen-cast / display quick settings where Realme UI hosts screen recording.
+            safeStartActivity(Intent(Settings.ACTION_CAST_SETTINGS)) {
+                safeStartActivity(Intent(Settings.ACTION_DISPLAY_SETTINGS))
+            }
         }
+    }
+
+    private fun setupMediaControls() {
+        rootView.findViewById<View>(R.id.btn_cc_media_prev).setOnClickListener {
+            sendMediaKey(KeyEvent.KEYCODE_MEDIA_PREVIOUS)
+        }
+        btnMediaPlayPause.setOnClickListener {
+            sendMediaKey(KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE)
+            btnMediaPlayPause.postDelayed({ updateMediaPlayIcon() }, 120L)
+        }
+        rootView.findViewById<View>(R.id.btn_cc_media_next).setOnClickListener {
+            sendMediaKey(KeyEvent.KEYCODE_MEDIA_NEXT)
+        }
+    }
+
+    private fun sendMediaKey(keyCode: Int) {
+        val now = SystemClock.uptimeMillis()
+        try {
+            audioManager.dispatchMediaKeyEvent(KeyEvent(now, now, KeyEvent.ACTION_DOWN, keyCode, 0))
+            audioManager.dispatchMediaKeyEvent(KeyEvent(now, now, KeyEvent.ACTION_UP, keyCode, 0))
+        } catch (_: Throwable) {
+            // Ignore if no active media session accepts key events.
+        }
+    }
+
+    private fun updateMediaPlayIcon() {
+        btnMediaPlayPause.setImageResource(
+            if (audioManager.isMusicActive) R.drawable.ic_media_pause else R.drawable.ic_media_play
+        )
     }
 
     @SuppressLint("ClickableViewAccessibility")
@@ -267,7 +326,6 @@ class ControlCenterOverlay(
     }
 
     private fun syncSystemStates() {
-        // Brightness
         val currentBrightness = try {
             Settings.System.getInt(activity.contentResolver, Settings.System.SCREEN_BRIGHTNESS)
         } catch (_: Throwable) {
@@ -275,14 +333,20 @@ class ControlCenterOverlay(
         }
         brightnessSlider.progress = (currentBrightness / 255f).coerceIn(0f, 1f)
 
-        // Volume
         val maxVol = audioManager.getStreamMaxVolume(AudioManager.STREAM_MUSIC).coerceAtLeast(1)
         val curVol = audioManager.getStreamVolume(AudioManager.STREAM_MUSIC)
         volumeSlider.progress = (curVol.toFloat() / maxVol).coerceIn(0f, 1f)
 
-        // Ringer & Flashlight UI
+        activityManager.getMemoryInfo(memoryInfo)
+        val freeGb = memoryInfo.availMem / (1024.0 * 1024.0 * 1024.0)
+        tvRamBadge.text = activity.getString(
+            R.string.cc_ram_badge,
+            String.format(Locale.getDefault(), "%.1f GB", freeGb)
+        )
+
         updateRingerUi()
         updateFlashlightUi()
+        updateMediaPlayIcon()
     }
 
     private fun applyBrightness(progress: Float) {
@@ -353,9 +417,8 @@ class ControlCenterOverlay(
 
     private fun updateFlashlightUi() {
         val activeColor = Color.parseColor("#FFFFD54F")
-        val inactiveColor = Color.WHITE
-        ivFlashlight.setColorFilter(if (isTorchOn) activeColor else inactiveColor)
-        tvFlashlight.setText(if (isTorchOn) R.string.cc_on else R.string.cc_flashlight)
+        ivFlashlight.setColorFilter(if (isTorchOn) activeColor else Color.WHITE)
+        tvFlashlight.setText(if (isTorchOn) R.string.cc_on else R.string.cc_off)
     }
 
     private fun cycleRingerMode() {
@@ -367,7 +430,6 @@ class ControlCenterOverlay(
         try {
             audioManager.ringerMode = nextMode
         } catch (_: SecurityException) {
-            // Android requires DND access for RINGER_MODE_SILENT; fall back to Normal/Vibrate toggle.
             try {
                 audioManager.ringerMode = if (audioManager.ringerMode == AudioManager.RINGER_MODE_NORMAL) {
                     AudioManager.RINGER_MODE_VIBRATE
@@ -389,11 +451,11 @@ class ControlCenterOverlay(
             }
             AudioManager.RINGER_MODE_SILENT -> {
                 ivRinger.setColorFilter(Color.parseColor("#FFFF8A80"))
-                tvRinger.setText(R.string.cc_ringer_silent)
+                tvRinger.setText(R.string.cc_on)
             }
             else -> {
                 ivRinger.setColorFilter(Color.WHITE)
-                tvRinger.setText(R.string.cc_ringer_normal)
+                tvRinger.setText(R.string.cc_off)
             }
         }
     }

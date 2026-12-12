@@ -24,8 +24,7 @@ class HomePagerAdapter(
     private val columns: Int,
     onAppClick: (AppInfo) -> Unit,
     onAppLongClick: (View, AppInfo) -> Unit,
-    private val onControlCenterClick: () -> Unit,
-    private val onSettingsClick: () -> Unit
+    private val onControlCenterClick: () -> Unit
 ) : RecyclerView.Adapter<RecyclerView.ViewHolder>() {
 
     private val primaryAdapter = AppListAdapter(
@@ -75,10 +74,7 @@ class HomePagerAdapter(
     fun bindVisuals(blurEngine: WallpaperBlurEngine, themePreset: String) {
         boundBlurEngine = blurEngine
         boundThemePreset = themePreset
-        widgetView?.let { widget ->
-            widget.setThemePreset(themePreset)
-            widget.bindBlurEngine(blurEngine)
-        }
+        widgetView?.bindVisuals(blurEngine, themePreset)
     }
 
     fun submitHomePages(primaryApps: List<AppInfo>, libraryApps: List<AppInfo>) {
@@ -111,7 +107,6 @@ class HomePagerAdapter(
             grid.adapter = primaryAdapter
 
             widget.setOnControlCenterClickListener(onControlCenterClick)
-            widget.setOnSettingsClickListener(onSettingsClick)
             widgetView = widget
             if (widgetRegistered) {
                 widget.register()
@@ -120,8 +115,7 @@ class HomePagerAdapter(
 
         fun bind() {
             boundBlurEngine?.let { engine ->
-                widget.setThemePreset(boundThemePreset)
-                widget.bindBlurEngine(engine)
+                widget.bindVisuals(engine, boundThemePreset)
             }
         }
     }

@@ -24,7 +24,6 @@ import com.glasslite.launcher.engine.WallpaperBlurEngine
 import com.glasslite.launcher.ui.controlcenter.ControlCenterOverlay
 import com.glasslite.launcher.ui.custom.LiquidGlassView
 import com.glasslite.launcher.ui.drawer.AppDrawerController
-import com.glasslite.launcher.ui.settings.SettingsActivity
 import com.glasslite.launcher.ui.spotlight.SpotlightSearchOverlay
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -119,8 +118,7 @@ class HomeActivity : AppCompatActivity() {
             columns = prefsManager.gridColumns,
             onAppClick = ::handleAppClick,
             onAppLongClick = ::handleAppLongClick,
-            onControlCenterClick = { controlCenterOverlay.open() },
-            onSettingsClick = { startActivity(Intent(this, SettingsActivity::class.java)) }
+            onControlCenterClick = { controlCenterOverlay.open() }
         )
 
         homeViewPager.adapter = homePagerAdapter
@@ -407,11 +405,11 @@ class HomeActivity : AppCompatActivity() {
             .mapNotNull { byPackage[it] }
             .take(PRIMARY_HOME_MAX_APPS)
 
-        // Populate Page 1 with 4x4 grid (pinned apps, or first 12 non-dock apps on fresh install).
+        // Populate Page 1 with 4x4 grid (pinned apps, or prioritized iOS 16-app layout on fresh install).
         val primaryApps = if (pinned.isNotEmpty()) {
             pinned
         } else {
-            apps.filter { !dockSet.contains(it.packageName) }.take(DEFAULT_PRIMARY_APPS_COUNT)
+            buildDefaultPrimaryGrid(apps, dockSet)
         }
 
         homePagerAdapter.submitHomePages(
@@ -448,8 +446,51 @@ class HomeActivity : AppCompatActivity() {
         )
     }
 
+    private fun buildDefaultPrimaryGrid(allApps: List<AppInfo>, dockSet: Set<String>): List<AppInfo> {
+        val selected = mutableListOf<AppInfo>()
+        fun addUnique(app: AppInfo?) {
+            if (app != null && selected.none { it.packageName == app.packageName }) {
+                selected.add(app)
+            }
+        }
+
+        for (keywords in PREFERRED_HOME_SLOTS) {
+            val match = allApps.firstOrNull { app ->
+                val pkg = app.packageName.lowercase()
+                val lbl = app.label.lowercase()
+                keywords.any { kw -> pkg.contains(kw) || lbl.contains(kw) }
+            }
+            addUnique(match)
+        }
+
+        for (app in allApps) {
+            if (selected.size >= PRIMARY_HOME_MAX_APPS) break
+            if (!dockSet.contains(app.packageName)) {
+                addUnique(app)
+            }
+        }
+        return selected.take(PRIMARY_HOME_MAX_APPS)
+    }
+
     companion object {
         private const val PRIMARY_HOME_MAX_APPS = 16
-        private const val DEFAULT_PRIMARY_APPS_COUNT = 12
+        private val PREFERRED_HOME_SLOTS: List<List<String>> = listOf(
+            listOf("com.whatsapp", "whatsapp"),
+            listOf("com.instagram", "instagram"),
+            listOf("musically", "tiktok"),
+            listOf("com.android.chrome", "chrome"),
+            listOf("gallery", "photos", "galeri"),
+            listOf("camera", "kamera"),
+            listOf("music", "musik", "spotify"),
+            listOf("files", "filemanager", "documentsui"),
+            listOf("notes", "keep", "catatan"),
+            listOf("calendar", "kalender"),
+            listOf("com.android.vending", "play store"),
+            listOf("com.android.settings", "setelan", "settings"),
+            listOf("weather", "cuaca"),
+            listOf("apps.maps", "maps"),
+            listOf("youtube"),
+            listOf("contacts", "kontak")
+        )
     }
 }

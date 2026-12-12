@@ -8,7 +8,7 @@ import android.view.ViewOutlineProvider
 import androidx.appcompat.widget.AppCompatImageView
 
 /**
- * Masks any app icon into an iOS-style rounded-square / squircle (~22.5% corner radius)
+ * Masks any app icon into an iOS squircle (14dp radius at 54dp size, ~26% proportional for smaller icons)
  * with a subtle floating drop shadow.
  */
 class IosIconView @JvmOverloads constructor(
@@ -18,11 +18,14 @@ class IosIconView @JvmOverloads constructor(
 ) : AppCompatImageView(context, attrs, defStyleAttr) {
 
     init {
+        val density = resources.displayMetrics.density
+        val maxRadiusPx = TARGET_RADIUS_DP * density
         scaleType = ScaleType.CENTER_CROP
-        elevation = 4f * resources.displayMetrics.density
+        elevation = 4f * density
         outlineProvider = object : ViewOutlineProvider() {
             override fun getOutline(view: View, outline: Outline) {
-                val radius = minOf(view.width, view.height) * SQUIRCLE_RADIUS_RATIO
+                val proportional = minOf(view.width, view.height) * SQUIRCLE_RADIUS_RATIO
+                val radius = minOf(maxRadiusPx, proportional)
                 outline.setRoundRect(0, 0, view.width, view.height, radius)
             }
         }
@@ -30,6 +33,7 @@ class IosIconView @JvmOverloads constructor(
     }
 
     companion object {
-        private const val SQUIRCLE_RADIUS_RATIO = 0.225f
+        private const val TARGET_RADIUS_DP = 14f
+        private const val SQUIRCLE_RADIUS_RATIO = 0.26f
     }
 }
