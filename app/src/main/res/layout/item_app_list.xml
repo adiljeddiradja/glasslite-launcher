@@ -11,13 +11,12 @@
     android:paddingHorizontal="12dp"
     android:paddingVertical="8dp">
 
-    <ImageView
+    <com.glasslite.launcher.ui.custom.IosIconView
         android:id="@+id/iv_app_icon"
-        android:layout_width="32dp"
-        android:layout_height="32dp"
+        android:layout_width="34dp"
+        android:layout_height="34dp"
         android:contentDescription="@null"
-        android:importantForAccessibility="no"
-        android:scaleType="fitCenter" />
+        android:importantForAccessibility="no" />
 
     <TextView
         android:id="@+id/tv_app_label"
@@ -26,12 +25,13 @@
         android:layout_marginStart="14dp"
         android:layout_weight="1"
         android:ellipsize="end"
+        android:fontFamily="sans-serif-medium"
         android:maxLines="1"
-        android:shadowColor="@color/text_shadow"
+        android:shadowColor="#80000000"
         android:shadowDx="0"
         android:shadowDy="1"
         android:shadowRadius="3"
         android:textColor="@color/text_primary"
-        android:textSize="14sp" />
+        android:textSize="13sp" />
 
 </LinearLayout>

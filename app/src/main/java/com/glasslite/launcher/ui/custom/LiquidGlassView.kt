@@ -178,13 +178,13 @@ open class LiquidGlassView @JvmOverloads constructor(
     }
 
     companion object {
-        private const val DEFAULT_CORNER_RADIUS_DP = 24f
-        private const val BORDER_STROKE_DP = 1.2f
+        private const val DEFAULT_CORNER_RADIUS_DP = 28f
+        private const val BORDER_STROKE_DP = 1.3f
 
-        private const val TINT_LIGHT_FROST = 0x33FFFFFF
-        private const val TINT_LIGHT_FROST_FALLBACK = 0x4DFFFFFF
-        private const val TINT_DARK_AMBIENT = 0x59121212
-        private const val TINT_DARK_AMBIENT_FALLBACK = 0x99121212.toInt()
+        private const val TINT_LIGHT_FROST = 0x3DFFFFFF
+        private const val TINT_LIGHT_FROST_FALLBACK = 0x59FFFFFF
+        private const val TINT_DARK_AMBIENT = 0x4D141418
+        private const val TINT_DARK_AMBIENT_FALLBACK = 0x8C141418.toInt()
         private const val TINT_ULTRA_LITE_SOLID = 0xCC1A1A1E.toInt()
     }
 }

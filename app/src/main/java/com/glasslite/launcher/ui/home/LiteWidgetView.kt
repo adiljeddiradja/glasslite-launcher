@@ -31,6 +31,7 @@ class LiteWidgetView @JvmOverloads constructor(
     private val tvDate: TextView
     private val tvBattery: TextView
     private val tvRam: TextView
+    private val btnControlCenter: View
     private val btnSettings: View
 
     private val activityManager =
@@ -61,10 +62,15 @@ class LiteWidgetView @JvmOverloads constructor(
         tvDate = findViewById(R.id.tv_widget_date)
         tvBattery = findViewById(R.id.tv_widget_battery)
         tvRam = findViewById(R.id.tv_widget_ram)
+        btnControlCenter = findViewById(R.id.btn_open_control_center)
         btnSettings = findViewById(R.id.btn_open_settings)
 
         updateClockAndDate()
         refreshRamInfo()
+    }
+
+    fun setOnControlCenterClickListener(listener: () -> Unit) {
+        btnControlCenter.setOnClickListener { listener() }
     }
 
     fun setOnSettingsClickListener(listener: () -> Unit) {
@@ -152,6 +158,6 @@ class LiteWidgetView @JvmOverloads constructor(
     }
 
     companion object {
-        private const val WIDGET_CORNER_RADIUS_DP = 24f
+        private const val WIDGET_CORNER_RADIUS_DP = 28f
     }
 }

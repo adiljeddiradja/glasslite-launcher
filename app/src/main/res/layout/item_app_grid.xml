@@ -4,33 +4,35 @@
     android:layout_height="wrap_content"
     android:background="@drawable/bg_app_item_ripple"
     android:clickable="true"
+    android:clipChildren="false"
+    android:clipToPadding="false"
     android:focusable="true"
     android:gravity="center_horizontal"
     android:orientation="vertical"
-    android:paddingHorizontal="6dp"
-    android:paddingVertical="10dp">
+    android:paddingHorizontal="4dp"
+    android:paddingVertical="8dp">
 
-    <ImageView
+    <com.glasslite.launcher.ui.custom.IosIconView
         android:id="@+id/iv_app_icon"
-        android:layout_width="48dp"
-        android:layout_height="48dp"
+        android:layout_width="54dp"
+        android:layout_height="54dp"
         android:contentDescription="@null"
-        android:importantForAccessibility="no"
-        android:scaleType="fitCenter" />
+        android:importantForAccessibility="no" />
 
     <TextView
         android:id="@+id/tv_app_label"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="6dp"
+        android:layout_marginTop="5dp"
         android:ellipsize="end"
+        android:fontFamily="sans-serif-medium"
         android:gravity="center"
         android:maxLines="1"
-        android:shadowColor="@color/text_shadow"
+        android:shadowColor="#80000000"
         android:shadowDx="0"
         android:shadowDy="1"
         android:shadowRadius="3"
         android:textColor="@color/text_primary"
-        android:textSize="12sp" />
+        android:textSize="11sp" />
 
 </LinearLayout>

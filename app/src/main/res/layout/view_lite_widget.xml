@@ -5,8 +5,8 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="vertical"
-        android:paddingHorizontal="18dp"
-        android:paddingVertical="14dp">
+        android:paddingHorizontal="20dp"
+        android:paddingVertical="16dp">
 
         <LinearLayout
             android:layout_width="match_parent"
@@ -21,18 +21,30 @@
                 android:layout_weight="1"
                 android:fontFamily="sans-serif-light"
                 android:includeFontPadding="false"
-                android:shadowColor="@color/text_shadow"
+                android:shadowColor="#80000000"
                 android:shadowDx="0"
                 android:shadowDy="1"
                 android:shadowRadius="4"
                 android:textColor="@color/text_primary"
-                android:textSize="36sp" />
+                android:textSize="38sp" />
+
+            <ImageView
+                android:id="@+id/btn_open_control_center"
+                android:layout_width="36dp"
+                android:layout_height="36dp"
+                android:layout_marginEnd="6dp"
+                android:background="@drawable/bg_cc_circle"
+                android:clickable="true"
+                android:contentDescription="@string/control_center_title"
+                android:focusable="true"
+                android:padding="8dp"
+                android:src="@drawable/ic_control_center" />
 
             <ImageView
                 android:id="@+id/btn_open_settings"
                 android:layout_width="36dp"
                 android:layout_height="36dp"
-                android:background="@drawable/bg_app_item_ripple"
+                android:background="@drawable/bg_cc_circle"
                 android:clickable="true"
                 android:contentDescription="@string/settings_title"
                 android:focusable="true"
@@ -45,7 +57,8 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginTop="2dp"
-            android:shadowColor="@color/text_shadow"
+            android:fontFamily="sans-serif-medium"
+            android:shadowColor="#80000000"
             android:shadowDx="0"
             android:shadowDy="1"
             android:shadowRadius="3"
@@ -63,7 +76,8 @@
                 android:id="@+id/tv_widget_battery"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:shadowColor="@color/text_shadow"
+                android:fontFamily="sans-serif-medium"
+                android:shadowColor="#80000000"
                 android:shadowDx="0"
                 android:shadowDy="1"
                 android:shadowRadius="3"
@@ -82,7 +96,8 @@
                 android:id="@+id/tv_widget_ram"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:shadowColor="@color/text_shadow"
+                android:fontFamily="sans-serif-medium"
+                android:shadowColor="#80000000"
                 android:shadowDx="0"
                 android:shadowDy="1"
                 android:shadowRadius="3"

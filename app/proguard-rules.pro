@@ -8,6 +8,18 @@
     public <init>(android.content.Context, android.util.AttributeSet, int);
 }
 
+-keepclassmembers class com.glasslite.launcher.ui.custom.IosIconView {
+    public <init>(android.content.Context);
+    public <init>(android.content.Context, android.util.AttributeSet);
+    public <init>(android.content.Context, android.util.AttributeSet, int);
+}
+
+-keepclassmembers class com.glasslite.launcher.ui.custom.VerticalGlassSlider {
+    public <init>(android.content.Context);
+    public <init>(android.content.Context, android.util.AttributeSet);
+    public <init>(android.content.Context, android.util.AttributeSet, int);
+}
+
 -keepclassmembers class com.glasslite.launcher.ui.home.LiteWidgetView {
     public <init>(android.content.Context);
     public <init>(android.content.Context, android.util.AttributeSet);

@@ -76,10 +76,10 @@ class SpecularBorderDrawable(
 
     companion object {
         private val GRADIENT_COLORS = intArrayOf(
-            0x8CFFFFFF.toInt(),
-            0x1AFFFFFF,
-            0x4DFFFFFF
+            0xB3FFFFFF.toInt(),
+            0x26FFFFFF,
+            0x66FFFFFF
         )
-        private val GRADIENT_STOPS = floatArrayOf(0f, 0.5f, 1f)
+        private val GRADIENT_STOPS = floatArrayOf(0f, 0.48f, 1f)
     }
 }

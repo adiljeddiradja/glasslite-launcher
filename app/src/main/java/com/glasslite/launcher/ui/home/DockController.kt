@@ -187,6 +187,6 @@ class DockController(
     }
 
     companion object {
-        private const val DOCK_CORNER_RADIUS_DP = 24f
+        private const val DOCK_CORNER_RADIUS_DP = 28f
     }
 }
