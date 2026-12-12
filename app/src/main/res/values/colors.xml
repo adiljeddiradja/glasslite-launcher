@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="glass_drawer_scrim">#CC121216</color>
+    <color name="glass_handle_tint">#66FFFFFF</color>
+    <color name="text_primary">#FFFFFFFF</color>
+    <color name="text_secondary">#B3FFFFFF</color>
+    <color name="text_shadow">#80000000</color>
+    <color name="ripple_light">#33FFFFFF</color>
+</resources>

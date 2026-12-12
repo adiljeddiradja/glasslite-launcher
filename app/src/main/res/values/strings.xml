@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">GlassLite</string>
+    <string name="swipe_up_hint">Swipe up for apps</string>
+    <string name="app_launch_error">Unable to launch %1$s</string>
+    <string name="drawer_handle_desc">Close app drawer</string>
+    <string name="search_apps_hint">Search apps…</string>
+    <string name="clear_search_desc">Clear search</string>
+
+    <!-- LiteWidget -->
+    <string name="widget_battery_level">Battery %1$d%%</string>
+    <string name="widget_battery_charging">Battery %1$d%% ⚡</string>
+    <string name="widget_ram_free">RAM %1$s free</string>
+
+    <!-- Quick Actions -->
+    <string name="action_app_info">App Info</string>
+    <string name="action_pin_home">Pin to Home</string>
+    <string name="action_unpin_home">Unpin from Home</string>
+    <string name="action_pin_dock">Add to Dock</string>
+    <string name="action_unpin_dock">Remove from Dock</string>
+    <string name="action_hide_app">Hide App</string>
+    <string name="action_uninstall">Uninstall</string>
+
+    <!-- Settings -->
+    <string name="settings_title">GlassLite Settings</string>
+    <string name="back_desc">Back</string>
+    <string name="section_glass_preset">Glass Theme Preset</string>
+    <string name="preset_light_frost">Light Frost</string>
+    <string name="preset_dark_ambient">Dark Ambient</string>
+    <string name="preset_ultra_lite">Ultra-Lite Solid (No Blur)</string>
+    <string name="section_home_grid">Home Grid Size</string>
+    <string name="grid_4x5">4 × 5 (Compact)</string>
+    <string name="grid_4x6">4 × 6 (Dense)</string>
+    <string name="section_drawer_mode">App Drawer Mode</string>
+    <string name="drawer_mode_grid">Grid (4 Columns)</string>
+    <string name="drawer_mode_list">Ultra-Lite List</string>
+    <string name="section_performance">Performance &amp; Maintenance</string>
+    <string name="instant_mode_label">Instant Mode (0ms animations)</string>
+    <string name="manage_hidden_apps">Manage Hidden Apps</string>
+    <string name="hidden_apps_dialog_title">Hidden Apps</string>
+    <string name="hidden_apps_empty">No hidden apps</string>
+    <string name="hidden_apps_unhide">Unhide Selected</string>
+    <string name="hidden_apps_restored">Selected apps restored</string>
+    <string name="refresh_cache_button">Refresh Icon &amp; Wallpaper Cache</string>
+    <string name="cache_refreshed_toast">Cache cleared and will refresh</string>
+    <string name="set_default_launcher">Set as Default Launcher</string>
+    <string name="close_label">Close</string>
+</resources>
